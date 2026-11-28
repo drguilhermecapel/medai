@@ -179,3 +179,55 @@ class PushSubscriptionResponse(BaseModel):
     id: int
     endpoint: str
     created_at: Optional[datetime] = None
+
+# === AUDITORIA ENCADEADA (v2.0.0) ===
+
+
+class AuditEventCreate(BaseModel):
+    action: str = Field(min_length=1, max_length=100)
+    resource_type: str = Field(min_length=1, max_length=100)
+    resource_id: Optional[str] = Field(default=None, max_length=100)
+    payload: Optional[Dict[str, Any]] = None
+
+
+class AuditLogResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    sequence_number: int
+    timestamp: datetime
+    actor_user_id: Optional[int] = None
+    action: str
+    resource_type: str
+    resource_id: Optional[str] = None
+    payload_hash: str
+    previous_hash: str
+    block_hash: str
+
+
+class AuditChainVerifyResponse(BaseModel):
+    valid: bool
+    total_blocks: int
+    broken_at: Optional[int] = None
+
+
+# === IA AVANÇADA (v2.0.0) ===
+
+
+class BiomarkerAttribution(BaseModel):
+    biomarker: str
+    observed_value: Any
+    reference_range: Optional[str] = None
+    deviation_percent: Optional[float] = None
+    risk_contribution: float
+    status: str
+
+
+class AdvancedAIAnalysisResponse(BaseModel):
+    exam_type: str
+    risk_level: str
+    risk_score: float = Field(ge=0, le=100)
+    confidence_interval: List[float]
+    attributions: List[BiomarkerAttribution]
+    differential_suggestions: List[str]
+    requires_physician_review: bool = True
