@@ -44,7 +44,7 @@ def test_audit_trail_chain_and_verify(client: TestClient, auth_headers):
     assert len(chain) >= 3
 
     for idx in range(1, len(chain)):
-        assert chain[idx]["previous_hash"] == chain[idx - 1]["record_hash"]
+        assert chain[idx]["previous_hash"] == chain[idx - 1]["block_hash"]
         assert chain[idx]["sequence_number"] == chain[idx - 1]["sequence_number"] + 1
 
     verify_response = client.get("/api/v1/audit/verify", headers=auth_headers)
@@ -120,7 +120,7 @@ def test_fhir_diagnostic_report_and_bundle(
     diagnostic = Diagnostic(
         patient_id=test_patient.id,
         exam_id=test_exam.id,
-        diagnosis="No acute cardiopulmonary abnormality",
+        diagnostic_text="No acute cardiopulmonary abnormality",
         severity="low",
         confidence=0.94,
         recommendations="Routine follow-up",
