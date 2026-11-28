@@ -122,8 +122,6 @@ def test_fhir_diagnostic_report_and_bundle(
         exam_id=test_exam.id,
         diagnostic_text="No acute cardiopulmonary abnormality",
         severity="low",
-      
-        recommendations="Routine follow-up",
     )
     db_session.add(diagnostic)
     db_session.commit()
