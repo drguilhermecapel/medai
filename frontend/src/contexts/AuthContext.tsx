@@ -48,7 +48,7 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }): JS
         headers['Authorization'] = authHeader
       }
 
-      const response = await fetch(`${baseUrl}/api/v1/auth/login`, {
+      const response = await fetch(`${baseUrl}/api/v1/auth/token`, {
         method: 'POST',
         headers,
         body: formData.toString(),

@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
+from sqlalchemy import or_
 
 from app.database import get_db
 from app.models import User
@@ -61,7 +62,7 @@ def register(payload: UserCreate, db: Session = Depends(get_db)):
         username=payload.username,
         hashed_password=get_password_hash(payload.password),
         full_name=payload.full_name,
-        role=payload.role,
+        role="user",
         is_active=True,
     )
     db.add(user)
@@ -87,7 +88,7 @@ def login_oauth2(
     db: Session = Depends(get_db),
 ):
     """Autentica via formulário OAuth2 (username = e-mail)."""
-    user = db.query(User).filter(User.email == form_data.username).first()
+    user = db.query(User).filter(or_(User.email == form_data.username, User.username == form_data.username)).first()
     if not user or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Credenciais inválidas")
     if not user.is_active:

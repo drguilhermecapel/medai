@@ -2,7 +2,7 @@
 """Rotas de diagnósticos."""
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status, Response
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -10,6 +10,7 @@ from app.models import Diagnostic, Exam, Patient, User
 from app.routers.auth import get_current_user
 from app.schemas import DiagnosticCreate, DiagnosticResponse
 from app.services.diagnostic_service import DiagnosticService
+from app.services.pdf_service import generate_diagnostic_report_pdf
 
 router = APIRouter(prefix="/diagnostics", tags=["Diagnósticos"])
 
@@ -56,6 +57,8 @@ def create_diagnostic(
         exam = db.query(Exam).filter(Exam.id == payload.exam_id).first()
         if not exam:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exame não encontrado")
+        if exam.patient_id != payload.patient_id:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="O exame informado não pertence ao paciente especificado")
 
     diagnostic = Diagnostic(**payload.model_dump(), created_by_id=current_user.id)
     db.add(diagnostic)
@@ -119,3 +122,11 @@ def delete_diagnostic(
     diagnostic = _get_diagnostic_or_404(db, diagnostic_id)
     db.delete(diagnostic)
     db.commit()
+
+@router.get("/{diagnostic_id}/report.pdf")
+def get_diagnostic_report_pdf(diagnostic_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    diagnostic = _get_diagnostic_or_404(db, diagnostic_id)
+    patient = db.query(Patient).filter(Patient.id == diagnostic.patient_id).first()
+    exam = db.query(Exam).filter(Exam.id == diagnostic.exam_id).first() if diagnostic.exam_id is not None else None
+    pdf_bytes = generate_diagnostic_report_pdf(diagnostic, patient, exam)
+    return Response(content=pdf_bytes, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="diagnostico_{diagnostic_id}.pdf"'})

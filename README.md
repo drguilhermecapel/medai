@@ -132,11 +132,11 @@ python -m pytest tests/
 ## 📈 **Roadmap**
 
 ### **Versão 1.2.0** (Próxima)
-- [ ] Integração com APIs reais
-- [ ] Sistema de login
-- [ ] Banco de dados persistente
-- [ ] Notificações push
-- [ ] Relatórios PDF
+- [x] Integração com APIs reais
+- [x] Sistema de login
+- [x] Banco de dados persistente
+- [x] Notificações push
+- [x] Relatórios PDF
 
 ### **Versão 2.0.0** (Futuro)
 - [ ] Mobile App nativo
