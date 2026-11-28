@@ -140,9 +140,9 @@ python -m pytest tests/
 
 ### **Versão 2.0.0** (Futuro)
 - [ ] Mobile App nativo
-- [ ] Integração FHIR
-- [ ] IA avançada
-- [ ] Blockchain para auditoria
+- [x] Integração FHIR
+- [x] IA avançada
+- [x] Blockchain para auditoria
 
 ## 👨‍⚕️ **Desenvolvido por**
 **Dr. Guilherme Capel**  
