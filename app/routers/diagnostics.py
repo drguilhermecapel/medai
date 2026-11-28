@@ -8,9 +8,11 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Diagnostic, Exam, Patient, User
 from app.routers.auth import get_current_user
-from app.schemas import DiagnosticCreate, DiagnosticResponse
+from app.schemas import DiagnosticCreate, DiagnosticResponse, AdvancedAIAnalysisResponse
 from app.services.diagnostic_service import DiagnosticService
 from app.services.pdf_service import generate_diagnostic_report_pdf
+from app.services.advanced_ai_service import analyze_exam_advanced
+from app.services.audit_service import record_audit_event
 
 router = APIRouter(prefix="/diagnostics", tags=["Diagnósticos"])
 
@@ -130,3 +132,56 @@ def get_diagnostic_report_pdf(diagnostic_id: int, db: Session = Depends(get_db),
     exam = db.query(Exam).filter(Exam.id == diagnostic.exam_id).first() if diagnostic.exam_id is not None else None
     pdf_bytes = generate_diagnostic_report_pdf(diagnostic, patient, exam)
     return Response(content=pdf_bytes, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="diagnostico_{diagnostic_id}.pdf"'})
+
+@router.post("/analyze-advanced/{exam_id}", status_code=201, response_model=AdvancedAIAnalysisResponse)
+def analyze_exam_with_advanced_ai(
+    exam_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    exam = db.query(Exam).filter(Exam.id == exam_id).first()
+    if not exam:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exame não encontrado")
+
+    analysis_result = analyze_exam_advanced(
+        exam.results or {},
+        exam.reference_values,
+        exam.exam_type,
+    )
+
+    risk_level = analysis_result.get("risk_level", "moderate")
+    severity_map = {
+        "critical": "critical",
+        "high": "high",
+        "moderate": "moderate",
+        "low": "low",
+    }
+    severity = severity_map.get(risk_level, "moderate")
+
+    suggestions = analysis_result.get("differential_suggestions", [])
+    diagnostic_text = (
+        f"Análise IA avançada ({risk_level}, score {analysis_result.get('risk_score', 0.0)}): "
+        + ("; ".join(suggestions) if suggestions else "Sem sugestões adicionais.")
+    )
+
+    diagnostic = Diagnostic(
+        patient_id=exam.patient_id,
+        exam_id=exam.id,
+        diagnostic_text=diagnostic_text,
+        ai_analysis=analysis_result,
+        severity=severity,
+        created_by_id=current_user.id,
+    )
+    db.add(diagnostic)
+    db.commit()
+    db.refresh(diagnostic)
+
+    record_audit_event(
+        db,
+        current_user.id,
+        "ANALYZE_ADVANCED",
+        "Diagnostic",
+        str(diagnostic.id),
+        {"exam_id": exam.id, "risk_level": risk_level},
+    )
+    return analysis_result

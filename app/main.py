@@ -21,7 +21,7 @@ from app.config import settings
 from app.database import create_tables
 from app.exceptions import AuthenticationError, AuthorizationError, ValidationError
 from app.health import HealthChecker, HealthCheckResult
-from app.routers import auth, diagnostics, exams, patients, notifications
+from app.routers import auth, diagnostics, exams, patients, notifications, audit, fhir
 
 logging.basicConfig(
     level=logging.INFO,
@@ -113,6 +113,8 @@ def configure_routes(app: FastAPI) -> None:
     app.include_router(exams.router, prefix=settings.API_V1_STR)
     app.include_router(diagnostics.router, prefix=settings.API_V1_STR)
     app.include_router(notifications.router, prefix=settings.API_V1_STR)
+    app.include_router(audit.router, prefix=settings.API_V1_STR)
+    app.include_router(fhir.router, prefix=settings.API_V1_STR)
 
     @app.get("/", tags=["Root"])
     async def root():

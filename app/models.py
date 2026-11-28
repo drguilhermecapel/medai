@@ -79,3 +79,17 @@ class PushSubscription(Base):
     p256dh = Column(String(255), nullable=False)
     auth = Column(String(255), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    sequence_number = Column(Integer, unique=True, index=True, nullable=False)
+    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False)
+    actor_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    action = Column(String(100), nullable=False)
+    resource_type = Column(String(100), nullable=False)
+    resource_id = Column(String(100), nullable=True)
+    payload_hash = Column(String(64), nullable=False)
+    previous_hash = Column(String(64), nullable=False)
+    block_hash = Column(String(64), unique=True, nullable=False)
