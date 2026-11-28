@@ -117,11 +117,19 @@ def fhir_to_patient_data(fhir_resource: Dict[str, Any]) -> Dict[str, Any]:
             address = first_addr["text"]
         city = first_addr.get("city")
         state = first_addr.get("state")
-
+    raw_birth_date = fhir_resource.get("birthDate")
+    birth_date = None
+    if isinstance(raw_birth_date, date) and not isinstance(raw_birth_date, datetime):
+        birth_date = raw_birth_date
+    elif isinstance(raw_birth_date, str) and raw_birth_date.strip():
+        try:
+            birth_date = date.fromisoformat(raw_birth_date.strip()[:10])
+        except ValueError:
+            birth_date = None
     return {
         "name": name,
         "cpf": cpf,
-        "birth_date": fhir_resource.get("birthDate"),
+        "birth_date": birth_date,
         "gender": fhir_resource.get("gender", "unknown"),
         "phone": phone,
         "email": email,
