@@ -134,3 +134,48 @@ class DiagnosticResponse(DiagnosticBase):
 class DiagnosticListResponse(BaseModel):
     items: List[DiagnosticResponse]
     total: int
+
+# === NOTIFICAÇÕES ===
+
+
+class NotificationCreate(BaseModel):
+    title: str
+    message: str
+    notification_type: str = "info"
+    priority: str = "normal"
+
+
+class NotificationResponse(BaseModel):
+    id: int
+    title: str
+    message: str
+    notificationType: str
+    priority: str
+    isRead: bool
+    createdAt: Optional[datetime] = None
+
+
+class NotificationListResponse(BaseModel):
+    notifications: List[NotificationResponse]
+
+
+class UnreadCountResponse(BaseModel):
+    unread_count: int
+
+
+class PushSubscriptionKeys(BaseModel):
+    p256dh: str
+    auth: str
+
+
+class PushSubscriptionCreate(BaseModel):
+    endpoint: str
+    keys: PushSubscriptionKeys
+
+
+class PushSubscriptionResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    endpoint: str
+    created_at: Optional[datetime] = None
