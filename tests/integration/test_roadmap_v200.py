@@ -122,7 +122,7 @@ def test_fhir_diagnostic_report_and_bundle(
         exam_id=test_exam.id,
         diagnostic_text="No acute cardiopulmonary abnormality",
         severity="low",
-        confidence=0.94,
+      
         recommendations="Routine follow-up",
     )
     db_session.add(diagnostic)
@@ -157,7 +157,7 @@ def test_explainable_advanced_ai_analysis(
         f"/api/v1/diagnostics/analyze-advanced/{test_exam.id}",
         headers=auth_headers,
     )
-    assert response.status_code == 200
+    assert response.status_code == 201
     data = response.json()
 
     assert "risk_level" in data
